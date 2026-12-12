@@ -21,6 +21,34 @@ TEST(RandomizedQuicksortTest, Correctness) {
   EXPECT_EQ(arr, expected);
 }
 
+TEST(QuicksortTest, ReverseSorted) {
+  parlay::sequence<int> arr;
+  for (int i = 10000000; i > 0; --i) {
+    arr.push_back(i);
+  }
+  parlay::sequence<int> arr_copy = arr;
+  auto expected = arr;
+  std::sort(expected.begin(), expected.end());
+
+  auto start = std::chrono::high_resolution_clock::now();
+  quicksort::quicksort(arr);
+  auto end = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> quick_time = end - start;
+
+  start = std::chrono::high_resolution_clock::now();
+  quicksort::parallel_quicksort(arr_copy);
+  end = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> parallel_time = end - start;
+
+  EXPECT_EQ(arr, expected) << "quicksort error\n";
+  EXPECT_EQ(arr_copy, expected) << "parallel_quicksort error\n";
+
+  std::cout << "Reverse sorted Quicksort time: " << quick_time.count()
+            << " seconds\n";
+  std::cout << "Reverse sorted Parallel Quicksort time: " << parallel_time.count()
+            << " seconds\n";
+}
+
 TEST(ParallelQuicksortTest, SortsBothPartitions) {
   parlay::sequence<int> arr;
   for (int i = 0; i < 150000; ++i) {
