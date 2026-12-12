@@ -2,30 +2,45 @@
 #include "parlay/parallel.h"
 #include "parlay/sequence.h"
 #include <algorithm>
-#include <parlay/primitives.h>
+#include <random>
+#include <utility>
 
 namespace quicksort {
 namespace {
+constexpr int kParallelCutoff = 1000;
+
+std::mt19937& random_engine() {
+  static thread_local std::mt19937 engine(std::random_device{}());
+  return engine;
+}
+
+std::pair<int, int> partition(parlay::sequence<int>& arr, int left, int right) {
+  std::uniform_int_distribution<int> dist(left, right - 1);
+  int pivot = arr[dist(random_engine())];
+  int i = left;
+  int j = right - 1;
+
+  while (i <= j) {
+    while (i < right && arr[i] < pivot) {
+      i++;
+    }
+    while (j >= left && arr[j] > pivot) {
+      j--;
+    }
+
+    if (i <= j) {
+      std::swap(arr[i], arr[j]);
+      i++;
+      j--;
+    }
+  }
+
+  return {i, j};
+}
+
 void quicksort_helper(parlay::sequence<int>& arr, int left, int right) {
   if (right - left > 1) {
-    int pivot = arr[left + (right - left) / 2];
-    int i = left;
-    int j = right - 1;
-
-    while (i <= j) {
-      while (i < right && arr[i] < pivot) {
-        i++;
-      }
-      while (j >= left && arr[j] > pivot) {
-        j--;
-      }
-
-      if (i <= j) {
-        std::swap(arr[i], arr[j]);
-        i++;
-        j--;
-      }
-    }
+    auto [i, j] = partition(arr, left, right);
 
     if (left < j) {
       quicksort_helper(arr, left, j + 1);
@@ -37,36 +52,19 @@ void quicksort_helper(parlay::sequence<int>& arr, int left, int right) {
 }
 
 void parallel_quicksort_helper(parlay::sequence<int>& arr, int left, int right) {
-  if (right - left > 1) {
-    int pivot = arr[left + (right - left) / 2];
-    int i = left;
-    int j = right - 1;
+  if (right - left <= kParallelCutoff) {
+    quicksort_helper(arr, left, right);
+    return;
+  }
 
-    while (i <= j) {
-      while (i < right && arr[i] < pivot) {
-        i++;
-      }
-      while (j >= left && arr[j] > pivot) {
-        j--;
-      }
+  auto [i, j] = partition(arr, left, right);
 
-      if (i <= j) {
-        std::swap(arr[i], arr[j]);
-        i++;
-        j--;
-      }
-    }
-    
-    parlay::par_do([&] {
-      if (left < j) {
-        parallel_quicksort_helper(arr, left, j + 1);
-      }
-    }, [&] {
-      if (i < right) {
-        parallel_quicksort_helper(arr, i, right);
-      }
-    });
-  }}
+  parlay::par_do([&] {
+    parallel_quicksort_helper(arr, left, j + 1);
+  }, [&] {
+    parallel_quicksort_helper(arr, i, right);
+  });
+}
 } // anonymous namespace
 
 void quicksort(parlay::sequence<int>& arr) {

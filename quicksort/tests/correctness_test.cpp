@@ -1,5 +1,6 @@
 #include "quicksort.h"
 #include <gtest/gtest.h>
+#include <random>
 
 constexpr int N = 5;
 
@@ -53,12 +54,11 @@ TEST(CompareTime, Performance) {
   std::chrono::duration<double> total_quick{0};
   std::chrono::duration<double> total_parallel{0};
 
+  std::mt19937 gen(42);
   for (int run = 0; run < N; ++run) {
     parlay::sequence<int> arr;
-    for (int i = 0; i < 100000000; ++i) {
-        auto x = rand() % 10000000;
-        arr.push_back(x);
-    }
+    for (int i = 0; i < 100000000; ++i)
+        arr.push_back(static_cast<int>(gen()));
     parlay::sequence<int> arr_copy = arr;
     auto expected = arr;
     std::sort(expected.begin(), expected.end());
