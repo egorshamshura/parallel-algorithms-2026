@@ -12,6 +12,6 @@ $ ./build/quicksort/tests/Quicksort_test
 
 Мои результаты 2,3 GHz Quad-Core Intel Core i5:
 ```
-Average Quicksort time: 9.82226 seconds
-Average Parallel Quicksort time: 1.36689 seconds
+Average Quicksort time: 13.6901 seconds
+Average Parallel Quicksort time: 4.08346 seconds
 ```
