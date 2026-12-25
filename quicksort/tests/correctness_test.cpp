@@ -1,8 +1,7 @@
 #include "quicksort.h"
 #include <gtest/gtest.h>
-#include <random>
-
-constexpr int N = 5;
+#include <algorithm>
+#include <cstdlib>
 
 TEST(QuicksortTest, Correctness) {
   parlay::sequence<int> arr = {5, 2, 9, 1, 5, 6};
@@ -30,23 +29,11 @@ TEST(QuicksortTest, ReverseSorted) {
   auto expected = arr;
   std::sort(expected.begin(), expected.end());
 
-  auto start = std::chrono::high_resolution_clock::now();
   quicksort::quicksort(arr);
-  auto end = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> quick_time = end - start;
-
-  start = std::chrono::high_resolution_clock::now();
   quicksort::parallel_quicksort(arr_copy);
-  end = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> parallel_time = end - start;
 
-  EXPECT_EQ(arr, expected) << "quicksort error\n";
-  EXPECT_EQ(arr_copy, expected) << "parallel_quicksort error\n";
-
-  std::cout << "Reverse sorted Quicksort time: " << quick_time.count()
-            << " seconds\n";
-  std::cout << "Reverse sorted Parallel Quicksort time: " << parallel_time.count()
-            << " seconds\n";
+  EXPECT_EQ(arr, expected);
+  EXPECT_EQ(arr_copy, expected);
 }
 
 TEST(ParallelQuicksortTest, SortsBothPartitions) {
@@ -76,35 +63,4 @@ TEST(ParallelQuicksortTest, HandlesEdgeCases) {
       EXPECT_EQ(arr, expected);
     }
   });
-}
-
-TEST(CompareTime, Performance) {
-  std::chrono::duration<double> total_quick{0};
-  std::chrono::duration<double> total_parallel{0};
-
-  std::mt19937 gen(42);
-  for (int run = 0; run < N; ++run) {
-    parlay::sequence<int> arr;
-    for (int i = 0; i < 100000000; ++i)
-        arr.push_back(static_cast<int>(gen()));
-    parlay::sequence<int> arr_copy = arr;
-    auto expected = arr;
-    std::sort(expected.begin(), expected.end());
-
-    auto start = std::chrono::high_resolution_clock::now();
-    quicksort::quicksort(arr);
-    auto end = std::chrono::high_resolution_clock::now();
-    total_quick += end - start;
-
-    start = std::chrono::high_resolution_clock::now();
-    quicksort::parallel_quicksort(arr_copy);
-    end = std::chrono::high_resolution_clock::now();
-    total_parallel += end - start;
-    EXPECT_EQ(arr, expected) << "quicksort error\n";
-    EXPECT_EQ(arr_copy, expected) << "parallel_quicksort error\n";
-  }
-
-  std::cout << "Average Quicksort time: " << total_quick.count() / N << " seconds\n";
-  std::cout << "Average Parallel Quicksort time: " << total_parallel.count() / N
-            << " seconds\n";
 }

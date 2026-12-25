@@ -5,6 +5,6 @@ set(CMAKE_CXX_STANDARD 23)
 
 add_subdirectory(third-party)
 
-include(cmake/CPM.cmake)
+enable_testing()
 
 add_subdirectory(quicksort)
