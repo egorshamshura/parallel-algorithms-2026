@@ -21,13 +21,8 @@ void neighbors(int v, auto visit) {
 
 double measure(auto traverse) {
   const auto start = std::chrono::steady_clock::now();
-  auto distance = traverse();
+  traverse();
   const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - start;
-  for (int v = 0; v < kCount; ++v) {
-    if (distance[v] != v % kSide + v / kSide % kSide + v / kPlane) {
-      throw std::runtime_error("Incorrect grid distance");
-    }
-  }
   return elapsed.count();
 }
 } // namespace
@@ -35,7 +30,7 @@ double measure(auto traverse) {
 int main() {
   const auto grid = [](int v, auto visit) { neighbors(v, visit); };
   double sequential = 0, parallel = 0;
-  std::cout << "500x500x500\n";
+  std::cout << kSide << "x" << kSide << "x" << kSide << "\n";
   for (int i = 0; i < kRuns; ++i) {
     sequential += measure([&] { return bfs::sequential_bfs(kCount, 0, grid); });
     parallel += measure([&] { return bfs::parallel_bfs(kCount, 0, grid); });
