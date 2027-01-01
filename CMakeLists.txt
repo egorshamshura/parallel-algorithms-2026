@@ -8,3 +8,4 @@ add_subdirectory(third-party)
 enable_testing()
 
 add_subdirectory(quicksort)
+add_subdirectory(bfs)

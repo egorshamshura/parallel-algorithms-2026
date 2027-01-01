@@ -15,3 +15,10 @@ $ ./build/quicksort/tests/Quicksort_test
 Average Quicksort time: 13.6901 seconds
 Average Parallel Quicksort time: 4.08346 seconds
 ```
+bfs:
+```
+Sequential mean: 5.12946 s
+Parallel mean: 1.65559 s
+Speedup: 3.09828x
+```
+
