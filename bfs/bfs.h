@@ -13,7 +13,7 @@
 
 namespace bfs {
 namespace detail {
-constexpr std::size_t kBlockSize = 96;
+constexpr std::size_t kBlockSize = 192;
 
 inline void mark_unreachable(int* distance, const std::uint64_t* visited, int count) {
   const int words = static_cast<int>((static_cast<std::size_t>(count) + 63) / 64);
@@ -86,7 +86,7 @@ std::unique_ptr<int[]> parallel_bfs(int count, int source, const Neighbors& neig
       std::uint64_t* const seen = visited.get();
       const int* const input = frontier.data();
       const int next_level = level + 1;
-      auto output = std::move(blocks[b]);
+      auto& output = blocks[b];
       output.clear();
       const auto end = std::min(frontier.size(), (b + 1) * detail::kBlockSize);
       for (auto i = b * detail::kBlockSize; i < end; ++i) {
@@ -102,7 +102,6 @@ std::unique_ptr<int[]> parallel_bfs(int count, int source, const Neighbors& neig
         });
       }
       offsets[b + 1] = output.size();
-      blocks[b] = std::move(output);
     };
     expand(expand, 0, n);
 
